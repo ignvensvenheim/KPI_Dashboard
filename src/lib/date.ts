@@ -67,7 +67,8 @@ function advance(date: string, granularity: Granularity): string {
 function formatLabel(date: string, granularity: Granularity): string {
   const value = new Date(`${date}T00:00:00Z`);
   if (granularity === "month") {
-    return new Intl.DateTimeFormat("en", { month: "short", year: "2-digit", timeZone: "UTC" }).format(value);
+    const month = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" }).format(value);
+    return `${value.getUTCFullYear()} ${month}`;
   }
   const formatted = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" }).format(value);
   return granularity === "week" ? `Wk ${formatted}` : formatted;
@@ -90,6 +91,31 @@ export function aggregateCreatedDates(createdDates: string[], from: string, to: 
   }
 
   return Array.from(counts, ([key, value]) => ({ key, label: formatLabel(key, granularity), value }));
+}
+
+export function aggregateSeriesByCreatedDate(
+  items: Array<{ created: string; seriesKey: string }>,
+  seriesKeys: string[],
+  from: string,
+  to: string,
+  granularity: Granularity,
+): DataPoint[] {
+  const points: DataPoint[] = aggregateCreatedDates([], from, to, granularity).map((point) => {
+    const seriesValues = Object.fromEntries(seriesKeys.map((key) => [key, 0]));
+    return { ...point, ...seriesValues };
+  });
+  const pointsByKey = new Map(points.map((point) => [point.key, point]));
+
+  for (const item of items) {
+    const date = item.created.slice(0, 10);
+    if (date < from || date > to) continue;
+    const point = pointsByKey.get(bucketKey(date, granularity));
+    if (!point) continue;
+    point[item.seriesKey] = Number(point[item.seriesKey] ?? 0) + 1;
+    point.value += 1;
+  }
+
+  return points;
 }
 
 export function aggregateDurationByCreatedDate(

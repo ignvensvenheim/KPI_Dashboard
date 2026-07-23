@@ -1,6 +1,6 @@
 import "server-only";
 
-import { addUtcDays, aggregateCreatedDates, aggregateDurationByCreatedDate, chooseGranularity } from "@/lib/date";
+import { addUtcDays, aggregateCreatedDates, aggregateDurationByCreatedDate, aggregateSeriesByCreatedDate, chooseGranularity } from "@/lib/date";
 import { searchIssues } from "@/lib/jira";
 import { PANELS } from "@/lib/panels";
 import type { DashboardResponse, Granularity } from "@/lib/types";
@@ -27,6 +27,8 @@ export async function fetchDashboardData(from: string, to: string, requestedGran
     const valueFields = [
       ...(panel.metric ? [panel.metric.fieldId] : []),
       ...(panel.dateField ? [panel.dateField] : []),
+      ...(panel.resolutionBreakdown ? ["resolution"] : []),
+      ...(panel.labelBreakdown ? ["labels"] : []),
     ];
     const key = `${panel.baseJql}::${valueFields.join(",")}`;
     return [key, { jql: buildJql(panel.baseJql, from, to, panel.dateField ? "resolved" : "created"), valueFields }] as const;
@@ -40,6 +42,8 @@ export async function fetchDashboardData(from: string, to: string, requestedGran
     const valueFields = [
       ...(panel.metric ? [panel.metric.fieldId] : []),
       ...(panel.dateField ? [panel.dateField] : []),
+      ...(panel.resolutionBreakdown ? ["resolution"] : []),
+      ...(panel.labelBreakdown ? ["labels"] : []),
     ];
     const issues = issuesByQuery.get(`${panel.baseJql}::${valueFields.join(",")}`) ?? [];
     const common = {
@@ -69,6 +73,67 @@ export async function fetchDashboardData(from: string, to: string, requestedGran
         total: durations.length ? totalMinutes / durations.length : 0,
         sampleCount: durations.length,
         points: aggregateDurationByCreatedDate(durations, from, to, granularity),
+      };
+    }
+
+    if (panel.labelBreakdown) {
+      const categorizedIssues = issues.flatMap((issue) => {
+        const labels = Array.isArray(issue.values.labels) ? issue.values.labels : [];
+        const series = panel.labelBreakdown!.find((item) => labels.includes(item.value));
+        return series ? [{ created: issue.created, seriesKey: series.key }] : [];
+      });
+      return {
+        ...common,
+        metric: "count" as const,
+        legend: "Requests by avoidable label",
+        total: categorizedIssues.length,
+        sampleCount: categorizedIssues.length,
+        series: panel.labelBreakdown.map(({ key, label, color }) => ({ key, label, color })),
+        points: aggregateSeriesByCreatedDate(
+          categorizedIssues,
+          panel.labelBreakdown.map((series) => series.key),
+          from,
+          to,
+          granularity,
+        ),
+      };
+    }
+
+    if (panel.resolutionBreakdown) {
+      const points = aggregateSeriesByCreatedDate(
+        issues.map((issue) => ({
+          created: issue.created,
+          seriesKey: issue.values.resolution != null ? "resolved" : "unresolved",
+        })),
+        ["resolved", "unresolved"],
+        from,
+        to,
+        granularity,
+      ).map((point) => ({
+        ...point,
+        resolutionCountResolved: point.value > 0 && Number(point.unresolved ?? 0) === 0
+          ? `${Number(point.resolved ?? 0)}/${point.value}`
+          : undefined,
+        resolutionCountUnresolved: Number(point.unresolved ?? 0) > 0
+          ? `${Number(point.resolved ?? 0)}/${point.value}`
+          : undefined,
+      }));
+      return {
+        ...common,
+        metric: "count" as const,
+        legend: "All requests",
+        total: issues.length,
+        sampleCount: issues.length,
+        series: [
+          { key: "resolved" as const, label: "Resolved", color: panel.color },
+          { key: "unresolved" as const, label: "Unresolved", color: panel.resolutionBreakdown.unresolvedColor },
+        ],
+        barLabelKeys: {
+          resolved: "resolutionCountResolved",
+          unresolved: "resolutionCountUnresolved",
+        },
+        showResolutionRate: true,
+        points,
       };
     }
 

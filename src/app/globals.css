@@ -218,9 +218,6 @@ button { color: inherit; }
 .panel-title-tooltip p { margin: 0 0 7px; color: #aeb4bf; }
 .panel-title-tooltip code { display: block; padding-top: 7px; border-top: 1px solid #353a43; color: #8fb9f4; font-family: var(--font-geist-mono), monospace; font-size: 9px; overflow-wrap: anywhere; }
 .project-key { color: var(--faint); font-family: var(--font-geist-mono), monospace; font-size: 9px; letter-spacing: .7px; }
-.panel-total { display: flex; align-items: baseline; gap: 8px; }
-.panel-total span { color: var(--faint); font-size: 10px; text-transform: uppercase; letter-spacing: .6px; }
-.panel-total strong { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
 
 .chart-wrap { min-height: 0; flex: 1; padding: 0 5px; }
 .chart-tooltip { display: grid; gap: 3px; padding: 8px 10px; border: 1px solid #444a55; border-radius: 3px; background: #202329; box-shadow: 0 5px 18px rgba(0,0,0,.35); font-size: 11px; }
@@ -265,9 +262,6 @@ button { color: inherit; }
   .panel-icon { width: 36px; height: 36px; }
   .panel-heading h3 { font-size: clamp(17px, .92vw, 24px); font-weight: 620; }
   .project-key { color: var(--muted); font-size: clamp(12px, .62vw, 16px); }
-  .panel-total { gap: 10px; }
-  .panel-total span { color: var(--muted); font-size: clamp(12px, .64vw, 17px); }
-  .panel-total strong { font-size: clamp(28px, 1.62vw, 42px); font-weight: 560; }
   .chart-wrap { padding: 0 8px; }
   .chart-wrap .recharts-cartesian-axis-tick text { fill: #b8bec8; font-size: clamp(14px, .72vw, 19px); }
   .chart-wrap .recharts-label-list text { fill: #e0e3e8; font-size: clamp(14px, .74vw, 20px); font-weight: 650; }
@@ -300,8 +294,6 @@ button { color: inherit; }
   .panel-icon { width: 54px; height: 54px; }
   .panel-heading h3 { font-size: 30px; }
   .project-key { font-size: 20px; }
-  .panel-total span { font-size: 21px; }
-  .panel-total strong { font-size: 52px; }
   .chart-wrap { padding: 0 12px; }
   .chart-wrap .recharts-cartesian-axis-tick text { font-size: 23px; }
   .chart-wrap .recharts-label-list text { font-size: 24px; }
