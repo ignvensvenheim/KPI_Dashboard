@@ -14,6 +14,10 @@ function formatDuration(minutes: number): string {
   return `${Math.floor(minutes / 60)}h ${Math.round(minutes % 60)}m`;
 }
 
+function yAxisMaximumWithHeadroom(dataMax: number): number {
+  return dataMax > 0 ? dataMax * 1.18 : 1;
+}
+
 function ChartTooltip({
   active,
   payload,
@@ -87,6 +91,7 @@ export function ChartPanel({ panel }: ChartPanelProps) {
             <XAxis dataKey="label" stroke="#747b89" tick={{ fill: "#9299a6", fontSize: 11 }} tickLine={false} axisLine={{ stroke: "#363b45" }} minTickGap={24} />
             <YAxis
               allowDecimals={isDuration}
+              domain={[0, yAxisMaximumWithHeadroom]}
               width={isDuration ? 82 : 48}
               tickFormatter={isDuration ? formatDuration : undefined}
               stroke="#747b89"

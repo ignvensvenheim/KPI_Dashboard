@@ -29,14 +29,14 @@ export const PANELS: PanelConfig[] = [
     id: 1,
     title: "Avoidable CNC Support Requests",
     description:
-      "Includes IMOSHELP requests with Request Type set to CNC Errors and at least one of the Ghost_shelf, Out_off_part, or Expired labels. The selected range filters request creation dates, and bars group the results by the active day, week, or month interval. Each stacked bar uses IMOSHELP yellow for Ghost_shelf, blue for Out_off_part, and magenta-violet for Expired; the label above it is the unique request total. A request with multiple matching labels is counted once under the first matching label in that order. Hovering shows each label count and the total.",
+      "Includes IMOSHELP requests with Request Type set to CNC Errors and at least one of the Ghost_shelf, Out_off_part, or Expired labels. The selected range filters request creation dates, and bars group the results by the active day, week, or month interval. Each stacked bar uses IMOSHELP yellow for Ghost_shelf, teal for Out_off_part, and magenta-violet for Expired; the label above it is the unique request total. A request with multiple matching labels is counted once under the first matching label in that order. Hovering shows each label count and the total.",
     projectKey: "IMOSHELP",
     color: "#fade2a",
     baseJql:
       'project = "IMOSHELP" AND "Request Type" = "CNC Errors" AND labels IN ("Ghost_shelf", "Out_off_part", "Expired")',
     labelBreakdown: [
       { key: "ghostShelf", value: "Ghost_shelf", label: "Ghost shelf", color: "#fade2a" },
-      { key: "outOffPart", value: "Out_off_part", label: "Out off part", color: "#526dff" },
+      { key: "outOffPart", value: "Out_off_part", label: "Out off part", color: "#2ec4b6" },
       { key: "expired", value: "Expired", label: "Expired", color: "#d65cff" },
     ],
   },
@@ -44,13 +44,13 @@ export const PANELS: PanelConfig[] = [
     id: 2,
     title: "Monthly Resolution Ratio",
     description:
-      "Includes resolved and unresolved IMOSHELP requests with Request Type set to IMOS Library / Components updates, Integration server, Reports issue, Constructor Order Support, or Common IMOS questions. The selected range filters request creation dates, and bars group the results by the active day, week, or month interval. Each stacked bar uses IMOSHELP yellow for resolved requests and complementary blue for unresolved requests. The label above it shows resolved requests out of the total, for example 15/16; hovering also shows both counts and the resolved percentage.",
+      "Includes resolved and unresolved IMOSHELP requests with Request Type set to IMOS Library / Components updates, Integration server, Reports issue, Constructor Order Support, or Common IMOS questions. The selected range filters request creation dates, and bars group the results by the active day, week, or month interval. Each stacked bar uses IMOSHELP yellow for resolved requests and contrasting teal for unresolved requests. The label above it shows resolved requests out of the total, for example 15/16; hovering also shows both counts and the resolved percentage.",
     projectKey: "IMOSHELP",
     color: "#fade2a",
     baseJql:
       'project = "IMOSHELP" AND "Request Type" IN ("IMOS Library / Components updates", "Integration server", "Reports issue", "Constructor Order Support", "Common IMOS questions")',
     resolutionBreakdown: {
-      unresolvedColor: "#526dff",
+      unresolvedColor: "#2ec4b6",
     },
   },
   {

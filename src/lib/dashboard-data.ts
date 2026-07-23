@@ -77,10 +77,24 @@ export async function fetchDashboardData(from: string, to: string, requestedGran
     }
 
     if (panel.labelBreakdown) {
+      const seriesKeys = panel.labelBreakdown.map((series) => series.key);
       const categorizedIssues = issues.flatMap((issue) => {
         const labels = Array.isArray(issue.values.labels) ? issue.values.labels : [];
         const series = panel.labelBreakdown!.find((item) => labels.includes(item.value));
         return series ? [{ created: issue.created, seriesKey: series.key }] : [];
+      });
+      const points = aggregateSeriesByCreatedDate(
+        categorizedIssues,
+        seriesKeys,
+        from,
+        to,
+        granularity,
+      ).map((point) => {
+        const topSeriesKey = [...seriesKeys].reverse().find((key) => Number(point[key] ?? 0) > 0);
+        const totalLabels = Object.fromEntries(
+          seriesKeys.map((key) => [`totalLabel_${key}`, key === topSeriesKey ? point.value : undefined]),
+        );
+        return { ...point, ...totalLabels };
       });
       return {
         ...common,
@@ -89,13 +103,8 @@ export async function fetchDashboardData(from: string, to: string, requestedGran
         total: categorizedIssues.length,
         sampleCount: categorizedIssues.length,
         series: panel.labelBreakdown.map(({ key, label, color }) => ({ key, label, color })),
-        points: aggregateSeriesByCreatedDate(
-          categorizedIssues,
-          panel.labelBreakdown.map((series) => series.key),
-          from,
-          to,
-          granularity,
-        ),
+        barLabelKeys: Object.fromEntries(seriesKeys.map((key) => [key, `totalLabel_${key}`])),
+        points,
       };
     }
 
